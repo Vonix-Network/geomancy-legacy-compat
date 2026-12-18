@@ -1,0 +1,82 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base { archivesName = mod_id }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def spellLibJar = file('libs/gtbcs_spell_lib-3.1.2-1.21.1.jar')
+def geomancyJar = file('libs/gtbcs_geomancy_plus-1.1.0-1.21.1.jar')
+def ironsSpellbooksJar = file('libs/irons_spellbooks-1.21.1-3.16.4.jar')
+
+neoForge {
+    version = project.neo_version
+    validateAccessTransformers = true
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    compileOnly files(spellLibJar, geomancyJar, ironsSpellbooksJar)
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.register('verifyHostJars') {
+    doLast {
+        [spellLibJar, geomancyJar, ironsSpellbooksJar].each { jar ->
+            if (!jar.isFile()) throw new GradleException("Missing pinned host jar: ${jar}")
+        }
+        if (spellLibJar.name != 'gtbcs_spell_lib-3.1.2-1.21.1.jar') {
+            throw new GradleException("Unexpected GTBC's SpellLib jar: ${spellLibJar.name}")
+        }
+        if (geomancyJar.name != 'gtbcs_geomancy_plus-1.1.0-1.21.1.jar') {
+            throw new GradleException("Unexpected GTBC's Geomancy Plus jar: ${geomancyJar.name}")
+        }
+    }
+}
+
+tasks.named('compileJava') { dependsOn tasks.named('verifyHostJars') }
+
+tasks.named('processResources', ProcessResources).configure {
+    var props = [
+            minecraft_version                : minecraft_version,
+            neo_version_range                : neo_version_range,
+            loader_version_range             : loader_version_range,
+            gtbcs_spell_lib_version          : gtbcs_spell_lib_version,
+            gtbcs_geomancy_plus_version      : gtbcs_geomancy_plus_version,
+            mod_id                           : mod_id,
+            mod_name                         : mod_name,
+            mod_license                      : mod_license,
+            mod_version                      : mod_version,
+            mod_authors                      : mod_authors,
+            mod_description                  : mod_description,
+    ]
+    inputs.properties props
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand props + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : mod_authors,
+                'MixinConfigs'          : "${mod_id}.mixins.json",
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

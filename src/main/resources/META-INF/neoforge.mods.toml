@@ -1,0 +1,52 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''Server-side compatibility shim for GTBC's Geomancy Plus 1.1.0 on GTBC's SpellLib 3.x.
+
+SpellLib 3.x moved GSLScreenShakeEntity from com.gametechbc.spelllib.entity to
+com.gametechbc.spelllib.entity.misc. Geomancy Plus 1.1.0 was compiled against the older
+package path, causing java.lang.NoClassDefFoundError when affected spells cast or tick.
+
+This mod redirects the legacy GSLScreenShakeEntity.createScreenShake calls in Geomancy Plus
+to the relocated SpellLib 3.x class. No gameplay values, damage, cooldowns, or visuals change.
+
+Server-side only. Clients do not need to install it. Remove this jar if SpellLib is rolled
+back to 2.x or Geomancy Plus is rebuilt against SpellLib 3.x.'''
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "${mod_id}.mixins.json"
+
+[[dependencies.geomancylegacycompat]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.geomancylegacycompat]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.geomancylegacycompat]]
+modId = "gtbcs_spell_lib"
+type = "required"
+versionRange = "[3.1.0-1.21.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.geomancylegacycompat]]
+modId = "gtbcs_geomancy_plus"
+type = "required"
+versionRange = "[1.1.0-1.21.1,)"
+ordering = "AFTER"
+side = "BOTH"

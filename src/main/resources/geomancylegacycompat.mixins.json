@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "network.vonix.geomancylegacycompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChunkerSpellShakeRedirectMixin",
+    "FissureSpellShakeRedirectMixin",
+    "PetriviseSpellShakeRedirectMixin",
+    "PillarOfTheResoundingEarthSpellShakeRedirectMixin",
+    "TremorSpikeSpellShakeRedirectMixin",
+    "PetrivisePillarEntityShakeRedirectMixin",
+    "ChunkerEntityShakeRedirectMixin",
+    "SeismicRideEntityShakeRedirectMixin",
+    "ResonatePillarEntityShakeRedirectMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
